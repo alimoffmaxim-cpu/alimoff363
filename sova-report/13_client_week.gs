@@ -4,7 +4,6 @@
 // по образцу последнего блока: заголовок «46 неделя», строки РК (Номер, Название, Куда ведем, Бюджет, Показы, Клики,
 // Пдп/активности — значениями из листа «Волгоград РК»), CTR / CPC / стоимость / CR формулами, ИТОГО и РАЗНИЦА.
 // Блок этой недели уже есть — цифры в нём перезаписываются. Вручную: «Сова → Заполнить неделю в таблице клиента».
-// Бюджет пишется С НДС (SOVA.VAT_PERCENT): клиент сверяет с кабинетом. «Куда ведем» — как у этой РК выше на листе.
 
 const SOVA_CW = {
   SPREADSHEET_ID: '1lCTPq2Ie4hCOsdHAAdaR4Cpvsr8_shcvu7glIked8vg',   // «Отчеты таргет» (таблица клиента)
@@ -25,8 +24,6 @@ function sovaClientWeek_() {
   const rows = sovaCwRows_(week.label);
   const sh = SpreadsheetApp.openById(SOVA_CW.SPREADSHEET_ID).getSheetByName(SOVA_CW.SHEET);
   if (!sh) throw new Error('в таблице клиента нет листа «' + SOVA_CW.SHEET + '»');
-  const goals = sovaCwGoals_(sh);
-  rows.forEach(function (r) { if (goals[r[0]]) r[2] = goals[r[0]]; });
   let b = sovaCwFind_(sh, num), prevTotal = 0;
   if (!b) {
     const last = sovaCwLastBlock_(sh);
@@ -54,26 +51,14 @@ function sovaClientWeek_() {
   return 'Таблица клиента: «' + num + ' неделя» — РК: ' + rows.length + '.';
 }
 
-/** Строки РК недели с листа «Волгоград РК»: [номер, название, куда ведем, бюджет с НДС, показы, клики, пдп]. */
+/** Строки РК недели с листа «Волгоград РК»: [номер, название, куда ведем, бюджет, показы, клики, пдп]. */
 function sovaCwRows_(label) {
   const sh = SpreadsheetApp.getActive().getSheetByName(SOVA_VLG.SHEET);
   if (!sh || sh.getLastRow() < 2) return [];
   return sh.getRange(2, 1, sh.getLastRow() - 1, 12).getValues()
     .filter(function (r) { return r[0] === label; })
-    .map(function (r) {
-      const vat = Math.round(Number(r[6]) * (100 + SOVA.VAT_PERCENT)) / 100;   // бюджет с НДС
-      return [r[3], r[4], r[5], vat, r[7], r[8], r[11]];
-    })
+    .map(function (r) { return [r[3], r[4], r[5], r[6], r[7], r[8], r[11]]; })
     .sort(function (a, b) { return a[0] - b[0]; });
-}
-
-/** «Куда ведем» по номеру РК, как клиент проставил на листе (последнее значение сверху вниз). */
-function sovaCwGoals_(sh) {
-  const out = {};
-  sh.getRange(1, 1, sh.getLastRow(), 3).getValues().forEach(function (r) {
-    if (typeof r[0] === 'number' && r[0] > 1000 && String(r[2]).trim()) out[r[0]] = String(r[2]).trim();
-  });
-  return out;
 }
 
 /**

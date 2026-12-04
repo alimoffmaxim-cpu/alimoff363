@@ -121,9 +121,9 @@ function sovaVlgMonth_(d) {
   return { type: 'месяц', start: p[0] + '-' + p[1] + '-01', label: SOVA_VLG_MONTHS[Number(p[1]) - 1] + ' ' + p[0] };
 }
 
-/** «Куда ведем» по названию кампании: subscribe / subscribers → подписка, остальное — активности. */
+/** «Куда ведем»: кампании сообщений → «сообщения», остальные ведём на подписку (решение пользователя 04.12). */
 function sovaVlgGoal_(name) {
-  return /subscri|подпис/i.test(name || '') ? 'подписка' : 'активности';
+  return /сообщ|messag/i.test(name || '') ? 'сообщения' : 'подписка';
 }
 
 function sovaVlgWrite_(groups, camps) {

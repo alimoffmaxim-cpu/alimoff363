@@ -50,6 +50,9 @@ function sovaClientWeek_() {
       '=IFERROR(D' + r + '/I' + r + ')', '=IFERROR(I' + r + '/F' + r + ')']]);
     sh.getRange(r, 9).setValue(rows[r - first] ? rows[r - first][6] : '');
   }
+  sh.getRange(b.total, 4, 1, 8).setFormulas([['=SUM(D' + first + ':D' + (b.total - 1) + ')', '=SUM(E' + first + ':E' + (b.total - 1) + ')',
+    '=SUM(F' + first + ':F' + (b.total - 1) + ')', '=IFERROR(F' + b.total + '/E' + b.total + ')', '=IFERROR(D' + b.total + '/F' + b.total + ')',
+    '=SUM(I' + first + ':I' + (b.total - 1) + ')', '=IFERROR(D' + b.total + '/I' + b.total + ')', '=IFERROR(I' + b.total + '/F' + b.total + ')']]);
   sh.getRange(b.diff, 1).setValue('РАЗНИЦА ' + num + '/' + (num - 1));
   return 'Таблица клиента: «' + num + ' неделя» — РК: ' + rows.length + '.';
 }

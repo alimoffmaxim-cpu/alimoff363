@@ -30,6 +30,7 @@
 | 2_api | запросы к VK Ads API, токены | [raw](https://raw.githubusercontent.com/alimoffmaxim-cpu/alimoff363/claude/kind-cannon-kebl4w/irbis-report/2_api.gs) |
 | 3_sync | города с листа настроек, загрузка в «Данные» | [raw](https://raw.githubusercontent.com/alimoffmaxim-cpu/alimoff363/claude/kind-cannon-kebl4w/irbis-report/3_sync.gs) |
 | 4_connect | ввод токена, подбор метрики заявок | [raw](https://raw.githubusercontent.com/alimoffmaxim-cpu/alimoff363/claude/kind-cannon-kebl4w/irbis-report/4_connect.gs) |
+| 5_kit | токен VK через KIT Global (ключ KIT → токен KIT на 1 ч → VK-токен на 10 мин) | [raw](https://raw.githubusercontent.com/alimoffmaxim-cpu/alimoff363/claude/kind-cannon-kebl4w/irbis-report/5_kit.gs) |
 
 Страница для копирования кода: https://claude.ai/artifact/V7qSSULJBkJXnGvHpTn3Nr (переопубликовывать на тот же адрес).
 

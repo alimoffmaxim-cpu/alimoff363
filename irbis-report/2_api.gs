@@ -1,6 +1,6 @@
 // ---------- API VK Реклама и токены (свой доступ на каждый кабинет = город) ----------
-// Основной способ: постоянный токен кабинета от eLama (меню «Ирбис → Ввести токен кабинета»).
-// Запасной: client_id / client_secret кабинета; токен на 24 ч скрипт получает и продлевает сам.
+// Основной способ: ключ KIT Global + id кабинета в колонке L настроек (5_kit.gs). Запасные: постоянный токен (eLama),
+// или client_id / client_secret кабинета; токен на 24 ч скрипт получает и продлевает сам.
 
 const IRB_API = 'https://ads.vk.com/api/v2';
 const IRB_DAY_MS = 24 * 3600 * 1000;
@@ -22,6 +22,10 @@ function irbApiGet_(cab, path, params, attempt) {
   }
   const code = resp.getResponseCode();
   if (code === 401) {
+    if (cab.kitId && irbKitKey_() && !cab.kitRetried) {   // VK-токен KIT живёт 10 минут — берём новый
+      irbToken_(cab, true);
+      return irbApiGet_(Object.assign({}, cab, { kitRetried: true }), path, params, attempt);
+    }
     if (irbCreds_(cab) && !attempt) {   // токен по client_id истёк — получим новый; токен eLama не трогаем
       PropertiesService.getScriptProperties().deleteProperty(irbProp_('TOKEN', cab));
       return irbApiGet_(cab, path, params, 1);
@@ -46,12 +50,13 @@ function irbCreds_(cab) {
   return id && secret ? { client_id: id, client_secret: secret } : null;
 }
 
-function irbToken_(cab) {
+function irbToken_(cab, fresh) {
+  if (cab.kitId && irbKitKey_()) return irbKitVkToken_(cab, fresh);   // KIT Global (5_kit.gs)
   const p = PropertiesService.getScriptProperties();
   const access = p.getProperty(irbProp_('TOKEN', cab));
   if (access && Date.now() < Number(p.getProperty(irbProp_('EXPIRES', cab)) || 0) - 5 * 60 * 1000) return access;
   const creds = irbCreds_(cab);
-  if (!creds) throw new Error('кабинет не подключён: меню «Ирбис → Ввести токен кабинета».');
+  if (!creds) throw new Error('кабинет не подключён: меню «Ирбис → Ввести ключ KIT Global» (или токен кабинета).');
   const refresh = p.getProperty(irbProp_('REFRESH', cab));
   let res = refresh ? irbOauth_('/oauth2/token.json',
     { grant_type: 'refresh_token', refresh_token: refresh, client_id: creds.client_id, client_secret: creds.client_secret }) : null;

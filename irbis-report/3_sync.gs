@@ -3,11 +3,11 @@
 
 const IRB_DATA_HEAD = ['Дата', 'Город', 'Расход без НДС', 'Показы', 'Клики', 'Лиды'];
 
-/** Города из «⚙ Настройки»: [{name, row, metric, start}] — до первой пустой строки, «#» в начале = пропуск. */
+/** Города из «⚙ Настройки»: [{name, row, metric, start, kitId}] — до первой пустой строки, «#» в начале = пропуск. */
 function irbCities_() {
   const sh = irbSettingsSheet_();
   const n = Math.max(sh.getLastRow() - 1, 0);
-  const rows = n ? sh.getRange(2, 1, n, 4).getValues() : [];
+  const rows = n ? sh.getRange(2, 1, n, 12).getValues() : [];
   const tz = Session.getScriptTimeZone(), out = [];
   for (let i = 0; i < rows.length; i++) {
     const name = String(rows[i][0] || '').trim();
@@ -18,6 +18,7 @@ function irbCities_() {
       name: name, row: i + 2,
       metric: String(rows[i][2] || '').trim() || IRB.LEADS_METRIC,
       start: d instanceof Date ? Utilities.formatDate(d, tz, 'yyyy-MM-dd') : '',
+      kitId: String(rows[i][11] || '').trim(),   // L: id кабинета в KIT Global
     });
   }
   if (!out.length) throw new Error('На листе «' + IRB.SETTINGS_SHEET + '» не указано ни одного города.');

@@ -43,14 +43,16 @@ function irbConnectCreds() {
   irbCheckCabinet_(cab);
 }
 
-function irbCheckCabinet_(cab) {
+function irbCheckCabinet_(cab, quiet) {
   const cell = irbSettingsSheet_().getRange(cab.row, 2);
   try {
     const n = irbObjectIds_(cab).length;
     cell.setValue('✅ подключён, кампаний: ' + n + ' (' + irbNow_() + ')');
+    if (quiet) return true;
     SpreadsheetApp.getUi().alert('Кабинет «' + cab.name + '» подключён, кампаний: ' + n + '.\nТеперь: Ирбис → Загрузить новые данные из VK.');
   } catch (e) {
     cell.setValue('❌ ошибка: ' + e.message.slice(0, 120));
+    if (quiet) throw e;
     SpreadsheetApp.getUi().alert('Не удалось подключить «' + cab.name + '»: ' + e.message);
   }
 }

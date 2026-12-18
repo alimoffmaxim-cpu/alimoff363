@@ -70,12 +70,13 @@ function irbMenuUpdate() {
   });
 }
 
-function irbSetupTrigger() {
+function irbSetupTrigger(quiet) {
   ScriptApp.getProjectTriggers()
     .filter(function (t) { return t.getHandlerFunction() === 'irbDailyUpdate'; })
     .forEach(function (t) { ScriptApp.deleteTrigger(t); });
   ScriptApp.newTrigger('irbDailyUpdate').timeBased().everyDays(1).atHour(IRB.UPDATE_HOUR).nearMinute(0)
     .inTimezone(IRB.TIMEZONE).create();
+  if (quiet === true) return;
   try {
     SpreadsheetApp.getUi().alert('Автообновление включено: каждый день около ' + IRB.UPDATE_HOUR +
       ':00 по Москве, данные по вчера; последние ' + IRB.REFRESH_DAYS + ' дня загружаются заново.');

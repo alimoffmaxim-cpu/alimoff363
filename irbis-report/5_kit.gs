@@ -70,5 +70,13 @@ function irbPromptKitKey() {
   CacheService.getScriptCache().removeAll(['KIT_TOKEN']);
   const cab = irbCities_().filter(function (c) { return c.kitId; })[0];
   if (!cab) { SpreadsheetApp.getUi().alert('Ключ сохранён. Впишите id кабинета KIT в колонку L настроек.'); return; }
-  irbCheckCabinet_(cab);
+  // Всё остальное — сразу, без отдельных пунктов меню: проверка кабинета, автообновление, загрузка.
+  irbAlert_(function () {
+    irbCheckCabinet_(cab, true);
+    irbSetupTrigger(true);
+    const res = irbDailyUpdate();
+    const parts = Object.keys(res.added).map(function (n) { return '• ' + n + ': ' + res.added[n] + ' дн.'; });
+    return 'Готово: ключ сохранён, кабинет «' + cab.name + '» подключён, автообновление включено (каждый день ~' +
+      IRB.UPDATE_HOUR + ':00 МСК).\nЗагружено:\n' + (parts.join('\n') || 'нет новых дней');
+  });
 }

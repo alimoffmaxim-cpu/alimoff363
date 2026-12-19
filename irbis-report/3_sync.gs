@@ -8,7 +8,7 @@ function irbCities_() {
   const sh = irbSettingsSheet_();
   const n = Math.max(sh.getLastRow() - 1, 0);
   const rows = n ? sh.getRange(2, 1, n, 12).getValues() : [];
-  const tz = Session.getScriptTimeZone(), out = [];
+  const tz = SpreadsheetApp.getActive().getSpreadsheetTimeZone(), out = [];
   for (let i = 0; i < rows.length; i++) {
     const name = String(rows[i][0] || '').trim();
     if (!name) break;
@@ -100,7 +100,7 @@ function irbObjectIds_(cab) {
 function irbReadData_() {
   const sh = SpreadsheetApp.getActive().getSheetByName(IRB.DATA_SHEET), store = {};
   if (!sh || sh.getLastRow() < 2) return store;
-  const tz = Session.getScriptTimeZone();
+  const tz = SpreadsheetApp.getActive().getSpreadsheetTimeZone();   // даты в ячейках — по часовому поясу таблицы
   sh.getRange(2, 1, sh.getLastRow() - 1, 6).getValues().forEach(function (r) {
     const d = r[0] instanceof Date ? Utilities.formatDate(r[0], tz, 'yyyy-MM-dd') : String(r[0]).trim();
     if (!/^\d{4}-\d{2}-\d{2}$/.test(d) || !r[1]) return;
@@ -117,9 +117,11 @@ function irbWriteData_(store) {
   sh.getRange(1, 1, 1, 6).setValues([IRB_DATA_HEAD]).setFontWeight('bold');
   if (!rows.length) return;
   if (sh.getMaxRows() < rows.length + 1) sh.insertRowsAfter(sh.getMaxRows(), rows.length + 1 - sh.getMaxRows());
-  sh.getRange(2, 1, rows.length, 6).setValues(rows.map(function (r) {   // дата — настоящая дата, по ней считают формулы
+  // Дата — целое число дней (как в Таблицах), без времени и часового пояса: формулы ищут её точным совпадением.
+  sh.getRange(2, 1, rows.length, 6).setValues(rows.map(function (r) {
     const p = r[0].split('-');
-    return [new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]), 12), r[1], r[2], r[3], r[4], r[5]];
+    const serial = (Date.UTC(Number(p[0]), Number(p[1]) - 1, Number(p[2])) - Date.UTC(1899, 11, 30)) / IRB_DAY_MS;
+    return [serial, r[1], r[2], r[3], r[4], r[5]];
   }));
   sh.getRange(2, 1, rows.length, 1).setNumberFormat('dd.MM.yyyy');
   sh.getRange(2, 3, rows.length, 1).setNumberFormat('#,##0.00');
